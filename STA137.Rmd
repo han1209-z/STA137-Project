@@ -1,0 +1,74 @@
+---
+title: "STA137 Project"
+author: "han Zhou"
+date: "2026-03-08"
+output: pdf_document
+---
+```{r, echo=FALSE}
+data = read.csv("~/Downloads/time_series_US-CA_20031231-1600_20260307-2228.csv")
+head(data)
+summary(data)
+range(data$Time)
+```
+```{r, echo=FALSE}
+data$Time = as.Date(data$Time)
+plot(data$Time, data$Temperature, type = "l",
+     xlab = "Time", ylab = "Search Interest",
+     main = 'Search Interest in "temperature" in California')
+boxplot(data$Temperature,
+        main = "Boxplot of Search Interest",
+        ylab = "Search Interest")
+```
+```{r, echo=FALSE}
+library(knitr)
+start_date = as.character(min(data$Time))
+end_date = as.character(max(data$Time))
+
+kable(data.frame(
+  Statistic = c("Sample size", "Start date", "End date", "Minimum",
+                "1st Quartile", "Median", "Mean", "3rd Quartile", "Maximum"),
+  Value = c(nrow(data),
+            start_date,
+            end_date,
+            min(data$Temperature),
+            quantile(data$Temperature, 0.25),
+            median(data$Temperature),
+            round(mean(data$Temperature), 2),
+            quantile(data$Temperature, 0.75),
+            max(data$Temperature))
+), caption = "Summary statistics")
+```
+```{r, echo=FALSE}
+ts_data = ts(data$Temperature, start = c(2004, 1), frequency = 12)
+acf(ts_data)
+pacf(ts_data)
+```
+
+
+```{r, echo=FALSE}
+decomp = decompose(ts_data)
+plot(decomp)
+resid_comp = decomp$random
+plot(resid_comp,
+     main = "Residual Component from Decomposition",
+     ylab = "Residual",
+     xlab = "Time")
+abline(h = 0, col = "red", lty = 2)
+acf(na.omit(resid_comp),
+    main = "ACF of Residual Component")
+
+pacf(na.omit(resid_comp),
+     main = "PACF of Residual Component")
+
+```
+
+
+
+```{r, echo=FALSE}
+diff_data = diff(ts_data)
+
+plot(diff_data)
+
+acf(diff_data)
+pacf(diff_data)
+```
